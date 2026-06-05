@@ -1,0 +1,146 @@
+<link rel="stylesheet" href="medical-theme - Copy.css"
+<div class="page-grid">
+  <section class="surface-panel fade-in-up">
+    <h1 class="surface-title">Patient Symptom History</h1>
+    <p class="surface-body">
+      Review daily symptom check-ins from patients in your care. Monitor for critical symptoms requiring immediate attention.
+    </p>
+
+    
+    <div class="toolbar">
+      <div class="toolbar-title"></div>
+      <form action="/oncologist/patient-symptoms/clear" method="post" onsubmit="return confirm('Clear all symptom reports? This action cannot be undone.');" style="margin: 0;">
+        <button class="btn btn-danger" type="submit">Clear Reports</button>
+      </form>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Patient Name</th>
+            <th>Nausea</th>
+            <th>Fatigue</th>
+            <th>Pain</th>
+            <th>Overall Score</th>
+            <th>Status</th>
+            <th>Action Required</th>
+          </tr>
+        </thead>
+        <tbody>
+         
+          <tr>
+            <td>{{ symptom.timestamp }}</td>
+            <td>{{ symptom.patient_name }}</td>
+            <td>
+              <div class="symptom-score">{{ symptom.nausea }}</div>
+              
+              <span class="badge badge-high">Severe</span>
+             
+              <span class="badge">Moderate</span>
+              
+              <span class="badge badge-low">Mild</span>
+              
+            </td>
+            <td>
+              <div class="symptom-score">{{ symptom.fatigue }}</div>
+              
+              <span class="badge badge-high">Severe</span>
+             
+              <span class="badge">Moderate</span>
+             
+              <span class="badge badge-low">Mild</span>
+            
+            </td>
+            <td>
+              <div class="symptom-score">{{ symptom.pain }}</div>
+              
+              <span class="badge badge-high">Severe</span>
+              
+              <span class="badge">Moderate</span>
+            
+              <span class="badge badge-low">Mild</span>
+              
+            </td>
+            <td>
+              {% set max_score = [symptom.nausea, symptom.fatigue, symptom.pain]|max %}
+              <div class="symptom-score">{{ max_score }}</div>
+              
+              <span class="badge badge-high">Critical</span>
+              
+              <span class="badge">High</span>
+           
+              <span class="badge badge-low">Normal</span>
+             
+            </td>
+            <td>
+             
+              <span class="badge badge-high">Immediate Attention</span>
+              
+              <span class="badge">Monitor</span>
+             
+              <span class="badge badge-low">Stable</span>
+              
+            </td>
+            <td>
+              
+              <span class="badge badge-high">CALL PATIENT</span>
+              
+              <span class="badge">Follow-up</span>
+              
+              <span class="badge badge-low">None</span>
+              
+            </td>
+          </tr>
+          
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="empty-state">
+      <h3>No patient symptom reports yet</h3>
+      <p>Patients will appear here after submitting their daily check-ins.</p>
+      <div style="margin-top: 1.5rem;">
+        <a href="/patient" class="btn">Go to Patient Portal</a>
+      </div>
+    </div>
+    
+  </section>
+
+  <section class="surface-panel fade-in-up">
+    <h2 class="surface-title">Symptom Monitoring Guidance</h2>
+    <p class="surface-body">
+      Use this dashboard to monitor patient-reported symptoms and identify those requiring immediate attention.
+    </p>
+    
+    <div class="pillar-list">
+      <article class="pillar-card">
+        <div class="pillar-label">Severity Levels</div>
+        <h3 class="pillar-title">Symptom Assessment</h3>
+        <p class="pillar-body">
+          <span class="badge badge-high">Critical (4-5)</span> - Immediate intervention required<br>
+          <span class="badge">High (3-3.9)</span> - Monitor closely, consider follow-up<br>
+          <span class="badge badge-low">Normal (0-2.9)</span> - Routine monitoring
+        </p>
+      </article>
+    </div>
+    
+    <div class="alert-banner urgent" style="margin-top: 2rem;">
+      <strong>Emergency Protocol:</strong> For patients reporting critical symptoms (score ≥4), 
+      contact them immediately via phone and arrange for urgent clinical evaluation.
+      <br><br>
+      <strong>Emergency Contact:</strong> 24/7 Oncology Hotline - <strong>1-800-CANCER</strong>
+    </div>
+  </section>
+</div>
+
+<script>
+// Add loading animation to the Clear Reports form
+document.querySelector('form[action="/oncologist/patient-symptoms/clear"]').addEventListener('submit', function() {
+  const btn = document.querySelector('button[type="submit"]');
+  if (btn) {
+    btn.classList.add('loading');
+  }
+});
+</script>

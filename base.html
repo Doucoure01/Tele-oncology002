@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Talk To Your Doctor - Bridging Cancer Care Gap</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static/medical-theme.css" />
+  <link rel="stylesheet" href="medical-theme - Copy.css" />
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Additional inline styles for video UI */
+    .video-room-container {
+      background: #0f172a; 
+      height: 400px; 
+      border-radius: 12px; 
+      position: relative; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      border: 2px solid #334155;
+      overflow: hidden;
+    }
+    .self-view {
+      position: absolute; 
+      bottom: 20px; 
+      right: 20px; 
+      width: 140px; 
+      height: 100px; 
+      background: #1e293b; 
+      border: 2px solid #64748b; 
+      border-radius: 8px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+    }
+    .call-controls {
+      position: absolute; 
+      bottom: 20px; 
+      left: 50%; 
+      transform: translateX(-50%); 
+      display: flex; 
+      gap: 15px;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 10px 20px;
+      border-radius: 30px;
+    }
+    .control-btn {
+      border-radius: 50%; 
+      width: 45px; 
+      height: 45px; 
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .btn-action { background-color: #4b5563; color: white; }
+    .btn-action:hover { background-color: #6b7280; }
+    .btn-end { background-color: #ef4444; color: white; }
+    .btn-end:hover { background-color: #dc2626; }
+    .status-accepted { color: #10b981; font-weight: bold; }
+    .status-pending { color: #f59e0b; font-weight: bold; }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="app-header-inner">
+        <div class="brand">
+          <div class="brand-logo">TELE</div>
+          <div>
+            <div class="brand-title">Talk To Your Doctor</div>
+            <div class="brand-subtitle">Unified Platform for Bridging Cancer Care Gap</div>
+          </div>
+        </div>
+        <nav class="nav-links">
+          <a href="index.html" class="nav-link">Home</a>
+          <a href="/oncologist" class="nav-link">Oncologist Hub</a>
+          <a href="/patient" class="nav-link nav-link-patient">Patient App</a>
+          <button id="emergency-button" class="btn nav-link nav-link-primary emergency-button">🚨 Emergency</button>
+          <button id="ambulance-button" class="btn nav-link nav-link-primary ambulance-button"
+            style="background-color: #dc2626; margin-left: 10px;">🚑 Book Ambulance</button>
+        </nav>
+      </div>
+    </header>
+
+    <div class="page-grid" style="padding: 20px;">
+      <section class="surface-panel fade-in-up">
+        <h1 class="surface-title">HOW ARE YOU TODAY?</h1>
+        <p class="surface-body">
+          Cancer care support.
+        </p>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <!-- Added Telehealth Video Call Tab here -->
+          <button class="tab-btn active" onclick="openTab(event, 'video-call')">Telehealth Video Call</button>
+          <button class="tab-btn" onclick="openTab(event, 'report-analysis')">Report</button>
+          <button class="tab-btn" onclick="openTab(event, 'voice-symptoms')">Voice Symptoms</button>
+        </div>
+
+        <!-- TELEHEALTH VIDEO CALL TAB -->
+        <div id="video-call" class="tab-content" style="display: block;">
+          <h2 class="section-title">Schedule & Join Video Consultation</h2>
+          <p>Book a direct virtual appointment with your oncologist.</p>
+
+          <!-- Appointment Booking Form -->
+          <div id="appointment-booking" class="sub-section">
+            <form id="appointment-form" class="prediction-form" style="display: flex; flex-direction: column; gap: 15px;">
+              
+              <!-- NEW: Doctor Selection Dropdown -->
+              <label style="display: block;">Select Oncologist: 
+                <select id="appt-doctor" required style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; margin-top: 5px; background-color: #fff; color: #333;">
+                  <option value="" disabled selected>Choose a specialist...</option>
+                  <option value="Dr. Sarah Jenkins">Dr. Sarah Jenkins (Breast Oncology)</option>
+                  <option value="Dr. Michael Chen">Dr. Michael Chen (Radiation Oncology)</option>
+                  <option value="Dr. Elena Rodriguez">Dr. Elena Rodriguez (Medical Oncology)</option>
+                  <option value="Dr. James Wilson">Dr. James Wilson (Surgical Oncology)</option>
+                </select>
+              </label>
+
+              <label>Preferred Date: <input type="date" id="appt-date" required style="padding: 8px; border-radius: 4px; width: 100%; margin-top: 5px;"></label>
+              <label>Preferred Time: <input type="time" id="appt-time" required style="padding: 8px; border-radius: 4px; width: 100%; margin-top: 5px;"></label>
+              <label>Reason for Visit: 
+                <textarea id="appt-reason" rows="3" required style="width: 100%; border-radius: 4px; border: 1px solid #ccc; padding: 8px; margin-top: 5px;"></textarea>
+              </label>
+              <button type="submit" class="btn" id="book-appt-btn" style="background-color: #2563eb;">
+                <span>Request Appointment</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Appointment Status & Join Call Button (Hidden initially) -->
+          <div id="appointment-status-section" class="sub-section hidden" style="margin-top: 20px; padding: 20px; border: 1px solid #334155; border-radius: 8px; background: rgba(30, 41, 59, 0.5);">
+            <h3>Your Appointment</h3>
+            <p>Status: <span id="appt-status" class="status-pending">⏳ Pending Oncologist Approval</span></p>
+            <p>Doctor: <strong id="display-doctor"></strong></p>
+            <p>Scheduled For: <strong id="display-datetime"></strong></p>
+            <p style="font-size: 0.9em; color: #94a3b8;">Reason: <span id="display-reason"></span></p>
+            
+            <!-- SIMULATION BUTTON: Just for testing the UI flow -->
+            <button id="simulate-accept-btn" class="btn" style="background-color: #475569; font-size: 0.8rem; margin-top: 10px; padding: 5px 10px;">
+              (Simulate: Doctor Accepts)
+            </button>
+            
+            <hr style="border-color: #334155; margin: 20px 0;">
+            
+            <button id="join-call-btn" class="btn" disabled style="width: 100%; font-size: 1.2rem; padding: 15px; background-color: #10b981; cursor: not-allowed; opacity: 0.5;">
+              🎥 Join Video Call
+            </button>
+            <p id="join-warning" style="text-align: center; font-size: 0.85rem; color: #94a3b8; margin-top: 10px;">You can join the call once the doctor accepts and it is time for your appointment.</p>
+          </div>
+
+          <!-- Video Room UI (Hidden initially) -->
+          <div id="video-room" class="sub-section hidden" style="margin-top: 20px;">
+            <div class="video-room-container">
+              <!-- Doctor Video Placeholder -->
+              <div style="text-align: center; z-index: 1;">
+                <div style="width: 80px; height: 80px; background: #334155; border-radius: 50%; margin: 0 auto 15px auto; display: flex; align-items: center; justify-content: center; font-size: 2rem;">👨‍⚕️</div>
+                <p style="color: #fff; font-size: 1.2rem;">Connected to <span id="video-doctor-name">Doctor</span></p>
+                <p style="color: #10b981; font-size: 0.9rem;">00:00</p>
+              </div>
+              
+              <!-- Patient Self-View (Picture in Picture) -->
+              <div class="self-view">
+                <span style="color: #cbd5e1; font-size: 0.9rem;">You (Camera)</span>
+              </div>
+
+              <!-- Call Controls -->
+              <div class="call-controls">
+                <button class="control-btn btn-action" title="Mute Microphone">🎤</button>
+                <button class="control-btn btn-action" title="Turn off Camera">📷</button>
+                <button id="end-call-btn" class="control-btn btn-end" title="End Call">✖</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report Analysis Tab -->
+        <div id="report-analysis" class="tab-content" style="display: none;">
+          <h2 class="section-title">Pathology Report Analyzer</h2>
+          <p>Upload PDF pathology reports for key finding extraction.</p>
+          <form id="report-form" class="upload-form">
+            <input type="file" name="file" accept=".pdf" required>
+            <button type="submit" class="btn" id="analyze-report-btn">
+              <span>Analyze Report</span>
+            </button>
+          </form>
+          <div id="report-result" class="result-box hidden"></div>
+        </div>
+
+        <!-- Voice Symptoms Tab -->
+        <div id="voice-symptoms" class="tab-content" style="display: none;">
+          <h2 class="section-title">Voice-Based Symptom Checker</h2>
+          <p>Speak your symptoms </p>
+
+          <div class="voice-controls">
+            <button id="start-record" class="btn">🎤 Start Recording</button>
+            <button id="stop-record" class="btn btn-secondary" disabled>⏹ Stop</button>
+          </div>
+
+          <div class="transcription-box">
+            <h3>Transcription:</h3>
+            <p id="transcription-text">Waiting for speech...</p>
+          </div>
+
+          <button id="analyze-voice-btn" class="btn" disabled>
+            <span>Analyze Symptoms</span>
+          </button>
+          <div id="voice-result" class="result-box hidden"></div>
+        </div>
+      </section>
+    </div>
+
+    <main class="app-main">
+      <div class="page-shell"></div>
+    </main>
+
+    <footer class="app-footer">
+      <div class="app-footer-inner">
+        <div>Onco-Navigator</div>
+        <div>Tele-oncology navigation, and patient symptom monitoring</div>
+        <div>Emergency Contact: 24/7 Oncology Hotline - 1-800-CANCER</div>
+        <div>Developed by Auwal | GitHub: Auwal Modu | LinkedIn : Auwal Abubakar Modu</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Emergency Modal -->
+  <div id="emergency-modal" class="emergency-modal" style="display:none;">
+    <div class="emergency-modal-content">
+      <span class="emergency-close">&times;</span>
+      <h2 class="emergency-title">🚨 Emergency Assistance</h2>
+      <div id="emergency-content">
+        <p class="emergency-text">Locating your position and finding the nearest hospital...</p>
+        <div class="emergency-loader"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambulance Booking Modal -->
+  <div id="ambulance-modal" class="emergency-modal" style="display:none;">
+    <div class="emergency-modal-content" style="max-width: 500px;">
+      <span class="ambulance-close"
+        style="position:absolute; right:20px; top:15px; font-size:28px; cursor:pointer; color: #64748b;">&times;</span>
+      <h2 class="emergency-title" style="color: #dc2626;">🚑 Book Smart Ambulance</h2>
+
+      <div id="ambulance-loading" style="text-align:center; padding:20px;">
+        <div class="emergency-loader"></div>
+        <p style="margin-top:15px; color: #64748b;">Triaging & Finding Nearest Ambulance...</p>
+      </div>
+
+      <div id="ambulance-result" style="display:none;">
+        <div class="priority-banner"
+          style="background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #fca5a5; display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 1.5em;">🚨</span>
+          <div>
+            <div style="font-weight: bold; font-size: 1.1em;" id="amb-priority">Priority 1</div>
+            <div style="font-size: 0.9em;" id="amb-desc">Life Threatening</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ==========================================
+  // TAB NAVIGATION
+  // ==========================================
+  function openTab(evt, tabName) {
+    var i, tabcontent, tablinks;
+    tabcontent = document.getElementsByClassName("tab-content");
+    for (i = 0; i < tabcontent.length; i++) {
+      tabcontent[i].style.display = "none";
+    }
+    tablinks = document.getElementsByClassName("tab-btn");
+    for (i = 0; i < tablinks.length; i++) {
+      tablinks[i].className = tablinks[i].className.replace(" active", "");
+    }
+    document.getElementById(tabName).style.display = "block";
+    evt.currentTarget.className += " active";
+  }
+
+  // ==========================================
+  // VIDEO CALL & APPOINTMENT LOGIC
+  // ==========================================
+  const apptForm = document.getElementById('appointment-form');
+  const bookingSection = document.getElementById('appointment-booking');
+  const statusSection = document.getElementById('appointment-status-section');
+  const videoRoom = document.getElementById('video-room');
+  const joinCallBtn = document.getElementById('join-call-btn');
+  const simulateAcceptBtn = document.getElementById('simulate-accept-btn');
+  const endCallBtn = document.getElementById('end-call-btn');
+
+  // Handle Form Submission
+  apptForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Get values
+    const doctor = document.getElementById('appt-doctor').value;
+    const date = document.getElementById('appt-date').value;
+    const time = document.getElementById('appt-time').value;
+    const reason = document.getElementById('appt-reason').value;
+
+    // Display data in status section
+    document.getElementById('display-doctor').textContent = doctor;
+    document.getElementById('display-datetime').textContent = `${date} at ${time}`;
+    document.getElementById('display-reason').textContent = reason;
+    
+    // Update the video room name display
+    document.getElementById('video-doctor-name').textContent = doctor;
+
+    // Hide form, show status
+    bookingSection.style.display = 'none';
+    statusSection.classList.remove('hidden');
+  });
+
+  // Simulate Doctor Accepting the Appointment
+  simulateAcceptBtn.addEventListener('click', function() {
+    const statusText = document.getElementById('appt-status');
+    const warningText = document.getElementById('join-warning');
+    const selectedDoctor = document.getElementById('appt-doctor').value;
+
+    // Change status text
+    statusText.textContent = `✅ Accepted by ${selectedDoctor}`;
+    statusText.className = 'status-accepted';
+    
+    // Enable Join Button
+    joinCallBtn.disabled = false;
+    joinCallBtn.style.cursor = 'pointer';
+    joinCallBtn.style.opacity = '1';
+    warningText.style.display = 'none';
+    
+    // Hide simulate button
+    this.style.display = 'none';
+  });
+
+  // Handle Joining Call
+  joinCallBtn.addEventListener('click', function() {
+    statusSection.style.display = 'none';
+    videoRoom.classList.remove('hidden');
+  });
+
+  // Handle Ending Call
+  endCallBtn.addEventListener('click', function() {
+    alert("Call Ended. Returning to booking screen.");
+    // Reset view
+    videoRoom.classList.add('hidden');
+    bookingSection.style.display = 'block';
+    statusSection.classList.add('hidden');
+    statusSection.style.display = 'block';
+    
+    // Reset form & status
+    apptForm.reset();
+    document.getElementById('appt-status').textContent = '⏳ Pending Oncologist Approval';
+    document.getElementById('appt-status').className = 'status-pending';
+    joinCallBtn.disabled = true;
+    joinCallBtn.style.cursor = 'not-allowed';
+    joinCallBtn.style.opacity = '0.5';
+    document.getElementById('join-warning').style.display = 'block';
+    simulateAcceptBtn.style.display = 'inline-block';
+  });
+
+  // ==========================================
+  // EXISTING API LOGIC
+  // ==========================================
+  async function fetchWithTimeout(resource, options = {}) {
+    const { timeout = 30000 } = options;
+    const controller = new AbortController();
+    const id = setTimeout(() => controller.abort(), timeout);
+    try {
+      const response = await fetch(resource, {
+        ...options,
+        signal: controller.signal
+      });
+      clearTimeout(id);
+      return response;
+    } catch (error) {
+      clearTimeout(id);
+      throw error;
+    }
+  }
+
+  // Modals for Emergency / Ambulance (Basic setup to avoid errors)
+  document.querySelectorAll('.emergency-close').forEach(btn => {
+    btn.onclick = function() {
+      document.getElementById('emergency-modal').style.display = "none";
+      document.getElementById('ambulance-modal').style.display = "none";
+    }
+  });
+
+  document.querySelectorAll('.ambulance-close').forEach(btn => {
+    btn.onclick = function() {
+      document.getElementById('ambulance-modal').style.display = "none";
+    }
+  });
+
+</script>
+</body>
+</html>

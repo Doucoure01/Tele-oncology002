@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Oncologist Hub - Talk To Your Doctor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static/medical-theme.css" />
+  <link rel="stylesheet" href="medical-theme - Copy.css" />
+  
+  <style>
+    /* Telehealth & Video UI Styles */
+    .appointment-card {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+    .appointment-details {
+      flex: 1;
+      min-width: 250px;
+    }
+    .appointment-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .video-room-container {
+      background: #0f172a; 
+      height: 450px; 
+      border-radius: 12px; 
+      position: relative; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      border: 2px solid #334155;
+      overflow: hidden;
+    }
+    .self-view {
+      position: absolute; 
+      bottom: 20px; 
+      right: 20px; 
+      width: 150px; 
+      height: 110px; 
+      background: #1e293b; 
+      border: 2px solid #64748b; 
+      border-radius: 8px; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+    }
+    .call-controls {
+      position: absolute; 
+      bottom: 20px; 
+      left: 50%; 
+      transform: translateX(-50%); 
+      display: flex; 
+      gap: 15px;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 10px 20px;
+      border-radius: 30px;
+    }
+    .control-btn {
+      border-radius: 50%; 
+      width: 45px; 
+      height: 45px; 
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+    .btn-action { background-color: #4b5563; color: white; }
+    .btn-action:hover { background-color: #6b7280; }
+    .btn-end { background-color: #ef4444; color: white; }
+    .btn-end:hover { background-color: #dc2626; }
+    .btn-accept { background-color: #10b981; color: white; }
+    .btn-accept:hover { background-color: #059669; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="page-grid">
+
+  <section class="surface-panel fade-in-up" id="telehealth-section">
+    <h2 class="surface-title">Telehealth Appointments</h2>
+    <p class="surface-body">Manage incoming video consultation requests and conduct virtual visits.</p>
+
+    <div id="appointment-queue">
+      <div class="appointment-card" id="mock-appointment">
+        <div class="appointment-details">
+          <h3 style="margin-top: 0; color: #f8fafc;">Patient: John Doe</h3>
+          <p style="margin: 5px 0; color: #94a3b8;"><strong>Requested Time:</strong> Today at 2:30 PM</p>
+          <p style="margin: 5px 0; color: #94a3b8;"><strong>Reason:</strong> Follow-up on recent MRI results and pain management.</p>
+          <p style="margin: 5px 0; font-size: 0.9em;">Status: <span id="doc-appt-status" style="color: #f59e0b; font-weight: bold;">Pending Review</span></p>
+        </div>
+        <div class="appointment-actions">
+          <button class="btn btn-accept" id="accept-appt-btn">Accept Request</button>
+          <button class="btn btn-secondary" id="join-call-btn" disabled style="opacity: 0.5; cursor: not-allowed;">🎥 Join Call</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="video-room" class="hidden" style="margin-top: 20px;">
+      <div class="video-room-container">
+        <div style="text-align: center; z-index: 1;">
+          <div style="width: 100px; height: 100px; background: #334155; border-radius: 50%; margin: 0 auto 15px auto; display: flex; align-items: center; justify-content: center; font-size: 2.5rem;">🧑‍🦲</div>
+          <p style="color: #fff; font-size: 1.2rem;">Patient: Musa Lawan</p>
+          <p style="color: #10b981; font-size: 0.9rem;">Connected • 00:00</p>
+        </div>
+        
+        <div class="self-view">
+          <span style="color: #cbd5e1; font-size: 0.8rem; text-align: center;">You<br>(Dr. Oncologist)</span>
+        </div>
+
+        <div class="call-controls">
+          <button class="control-btn btn-action" title="Mute Microphone">🎤</button>
+          <button class="control-btn btn-action" title="Turn off Camera">📷</button>
+          <button class="control-btn btn-action" title="Share Screen">🖥️</button>
+          <button id="end-call-btn" class="control-btn btn-end" title="End Call">✖</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="surface-panel fade-in-up">
+    <h1 class="surface-title">Oncologist Worklist</h1>
+    <p class="surface-body">
+      Mark them as reviewed or clear the entire worklist when you want to reset the queue.
+    </p>
+
+    <div class="toolbar">
+      <div class="toolbar-title">case(s) in queue</div>
+      <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+        <form action="/oncologist/clear" method="post" onsubmit="return confirm('Clear all cases from the worklist and database?');" style="margin: 0;">
+          <button class="btn btn-danger" type="submit">Clear Worklist</button>
+        </form>
+        <a href="/oncologist/patient-symptoms" class="btn btn-secondary">View Patient Symptoms</a>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td>
+              <div>
+                <strong></strong><br>
+                <small></small>
+              </div>
+              <div>
+                <small></small>
+              </div>
+            </td>
+            <td></td>
+            <td></td>
+            <td>
+              <div></div>
+              <div></div>
+            </td>
+            <td>
+              <span></span>
+            </td>
+            <td>
+              <form>
+                <button class="btn">Mark Reviewed</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="surface-panel fade-in-up">
+    <h2 class="surface-title">Workflow Guidance</h2>
+    <p class="surface-body">
+      As an oncologist, your role is to review imaging cases and accept video call appointments appropriate for patient care.
+    </p>
+    
+    <div class="pillar-list">
+      <article class="pillar-card">
+        <div class="pillar-label">TELEHEALTH PROTOCOL</div>
+        <h3 class="pillar-title">Virtual Consultations</h3>
+        <p class="pillar-body">
+          1. Review patient appointment requests in the Telehealth queue above.<br>
+          2. Accept the request to notify the patient.<br>
+          3. Click "Join Call" at the scheduled time to initialize the secure video room.
+        </p>
+      </article>
+      <article class="pillar-card">
+        <div class="pillar-label">Review Process</div>
+        <h3 class="pillar-title">Case Evaluation</h3>
+        <p class="pillar-body">
+          1. Examine the uploaded mammogram<br>
+          2. Check medical analysis findings<br>
+          3. Consider simulated staging information<br>
+          4. Mark as "Reviewed" to acknowledge<br>
+          5. Assign to a nurse navigator for coordination
+        </p>
+      </article>
+    </div>
+    
+    <div class="alert-banner" style="margin-top: 2rem;">
+      <strong>Pro Tip:</strong> Use the "Clear Worklist" button at the end of your shift to reset the queue 
+      for the next clinician. All reviewed cases are preserved in the database.
+    </div>
+    
+    <div class="alert-banner urgent" style="margin-top: 1.5rem;">
+      <strong>Emergency Protocol:</strong> For patients reporting critical symptoms (score ≥4), 
+      contact them immediately via phone and arrange for urgent clinical evaluation.
+    </div>
+  </section>
+</div>
+
+<script>
+// ==========================================
+// TELEHEALTH / VIDEO CALL LOGIC
+// ==========================================
+document.addEventListener('DOMContentLoaded', function() {
+  const acceptBtn = document.getElementById('accept-appt-btn');
+  const joinBtn = document.getElementById('join-call-btn');
+  const statusText = document.getElementById('doc-appt-status');
+  const appointmentQueue = document.getElementById('appointment-queue');
+  const videoRoom = document.getElementById('video-room');
+  const endCallBtn = document.getElementById('end-call-btn');
+
+  // Step 1: Doctor Accepts Appointment
+  acceptBtn.addEventListener('click', function() {
+    // Update Status
+    statusText.textContent = 'Accepted - Awaiting Time';
+    statusText.style.color = '#10b981';
+    
+    // Toggle Buttons
+    this.style.display = 'none';
+    
+    joinBtn.disabled = false;
+    joinBtn.style.opacity = '1';
+    joinBtn.style.cursor = 'pointer';
+    joinBtn.classList.add('btn-primary');
+    joinBtn.classList.remove('btn-secondary');
+  });
+
+  // Step 2: Doctor Joins the Call
+  joinBtn.addEventListener('click', function() {
+    // Hide the queue and show the video room
+    appointmentQueue.classList.add('hidden');
+    videoRoom.classList.remove('hidden');
+  });
+
+  // Step 3: Doctor Ends the Call
+  endCallBtn.addEventListener('click', function() {
+    alert("Consultation ended. The clinical summary will be saved to the patient's record.");
+    // Hide video room
+    videoRoom.classList.add('hidden');
+    
+    // In a real app, the appointment card would be removed or moved to "Past Appointments"
+    // For this simulation, we'll just show the queue again and mark it complete
+    appointmentQueue.classList.remove('hidden');
+    statusText.textContent = 'Completed';
+    statusText.style.color = '#64748b';
+    joinBtn.style.display = 'none';
+  });
+});
+
+// ==========================================
+// EXISTING LOADER LOGIC
+// ==========================================
+// Add loading animation to the Clear Worklist form
+document.querySelector('form[action="/oncologist/clear"]')?.addEventListener('submit', function() {
+  const btn = document.querySelector('button[type="submit"]');
+  if (btn) {
+    btn.classList.add('loading');
+  }
+});
+
+// Add loading animation to all Mark Reviewed forms
+document.querySelectorAll('form[action^="/oncologist/case/"]').forEach(form => {
+  form.addEventListener('submit', function() {
+    const btn = form.querySelector('button[type="submit"]');
+    if (btn) {
+      btn.classList.add('loading');
+    }
+  });
+});
+</script>
+
+</body>
+</html>
